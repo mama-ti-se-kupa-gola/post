@@ -3,7 +3,7 @@
 **A free, private intermittent fasting tracker for Android.**
 Every feature unlocked. No ads, no account, no subscriptions, and no sounds. Your data never leaves your phone.
 
-[**Download the latest version**](https://github.com/mama-ti-se-kupa-gola/post/releases/latest)
+[**⬇️ Download the latest version**](https://github.com/mama-ti-se-kupa-gola/post/releases/latest)
 
 <p align = "center">
   <img width="1590" height="844" alt="screen1" src="https://github.com/user-attachments/assets/a829d2df-d971-4b55-8681-f29ef8451e83" />
