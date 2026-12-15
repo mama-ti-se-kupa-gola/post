@@ -79,3 +79,8 @@ Post has no server, no analytics and no accounts. Everything is stored locally o
 ## Disclaimer
 
 Post is a tracking tool, not medical advice. Fasting isn't right for everyone. Talk to a doctor before fasting if you are pregnant, diabetic, under 18, have a history of eating disorders, or take medication, and before any fast longer than 24 hours.
+
+
+## License
+
+[MIT](LICENSE). Free to use, modify and share.
