@@ -1,0 +1,53 @@
+name: Release APK from Expo
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: "EAS build ID (the last part of the build URL)"
+        required: true
+      version:
+        description: "Version tag, e.g. v1.0.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install project packages
+        run: npm install --no-audit --no-fund
+
+      - name: Download APK from Expo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          BUILD_ID: ${{ inputs.build_id }}
+        run: |
+          npx --yes eas-cli@latest build:view "$BUILD_ID" --json > build.json
+          URL=$(jq -r '.artifacts.buildUrl // empty' build.json)
+          if [ -z "$URL" ]; then
+            echo "No APK found. Build status: $(jq -r '.status' build.json)"
+            exit 1
+          fi
+          curl -fL -o Post.apk "$URL"
+          ls -lh Post.apk
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          mv Post.apk "Post-$VERSION.apk"
+          gh release create "$VERSION" "Post-$VERSION.apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Post $VERSION" \
+            --notes "Download Post-$VERSION.apk and open it on your Android phone to install."
