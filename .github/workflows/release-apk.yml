@@ -22,15 +22,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+
+      - name: Install project packages
+        run: npm install --no-audit --no-fund
 
       - name: Download APK from Expo
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           BUILD_ID: ${{ inputs.build_id }}
         run: |
-          URL=$(npx --yes eas-cli@latest build:view "$BUILD_ID" --json | jq -r '.artifacts.buildUrl')
-          if [ -z "$URL" ] || [ "$URL" = "null" ]; then echo "Build has no APK (not finished or failed)"; exit 1; fi
-          curl -L -o Post.apk "$URL"
+          npx --yes eas-cli@latest build:view "$BUILD_ID" --json > build.json
+          URL=$(jq -r '.artifacts.buildUrl // empty' build.json)
+          if [ -z "$URL" ]; then
+            echo "No APK found. Build status: $(jq -r '.status' build.json)"
+            exit 1
+          fi
+          curl -fL -o Post.apk "$URL"
           ls -lh Post.apk
 
       - name: Create GitHub release
