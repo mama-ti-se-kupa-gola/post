@@ -147,7 +147,7 @@ export default function JournalScreen() {
             <MiniStat label="Fasts" value={`${monthFasts.length}`} />
             <MiniStat label="Hours" value={`${Math.round(totalH)}`} />
             <MiniStat label="Goals hit" value={`${reachedCount}`} />
-            <MiniStat label="Average" value={done.length ? formatDuration(done.reduce((a, f) => a + (f.end! - f.start), 0) / done.length) : '–'} />
+            <MiniStat label="Average" value={done.length ? formatDuration(done.reduce((a, f) => a + (f.end! - f.start), 0) / done.length, { hours: s.durationFormat === 'hours' }) : '–'} />
           </View>
         </Card>
       </FadeIn>
@@ -189,7 +189,7 @@ export default function JournalScreen() {
         <View style={{ gap: 8 }}>
           {listed.map((f, i) => (
             <FadeIn key={f.id} delay={Math.min(i, 8) * 40}>
-              <FastRow fast={f} now={now} clock24={s.clock24} />
+              <FastRow fast={f} now={now} clock24={s.clock24} hoursFormat={s.durationFormat === 'hours'} />
             </FadeIn>
           ))}
         </View>
@@ -211,7 +211,7 @@ function MiniStat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function FastRow({ fast, now, clock24 }: { fast: Fast; now: number; clock24: boolean }) {
+function FastRow({ fast, now, clock24, hoursFormat }: { fast: Fast; now: number; clock24: boolean; hoursFormat: boolean }) {
   const c = useTheme();
   const end = fast.end ?? now;
   const hours = (end - fast.start) / HOUR;
@@ -225,7 +225,7 @@ function FastRow({ fast, now, clock24 }: { fast: Fast; now: number; clock24: boo
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <View style={{ flex: 1 }}>
             <T weight="heavy" size={19}>
-              {formatDuration(end - fast.start)}
+              {formatDuration(end - fast.start, { hours: hoursFormat })}
             </T>
             <T sub size={12.5} style={{ marginTop: 2 }}>
               {crossesDay ? `${relativeDay(fast.start, now)} ` : ''}

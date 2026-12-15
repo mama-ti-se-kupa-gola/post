@@ -82,7 +82,7 @@ export default function EditFastScreen() {
             Duration
           </T>
           <T weight="heavy" size={38} color={valid ? c.text : c.danger}>
-            {valid ? formatDuration(effectiveEnd - start) : 'Invalid times'}
+            {valid ? formatDuration(effectiveEnd - start, { hours: state.settings.durationFormat === 'hours' }) : 'Invalid times'}
           </T>
           {goal !== null && valid ? (
             <T size={13} weight="bold" color={(effectiveEnd - start) / HOUR >= goal ? c.success : c.sub} style={{ marginTop: 4 }}>

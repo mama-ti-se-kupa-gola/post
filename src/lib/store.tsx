@@ -41,6 +41,10 @@ export type Settings = {
   waterSizes: [number, number, number];
   haptics: boolean;
   showSeconds: boolean;
+  /** What the timer (and live notification) shows: time fasted, or time left to the goal. */
+  timerMode: 'elapsed' | 'remaining';
+  /** 'days' shows "4d 4h", 'hours' shows "100h 12m". */
+  durationFormat: 'days' | 'hours';
   goalWeightKg: number | null;
   goal: 'weight' | 'focus' | 'energy' | 'health' | null;
   experience: 'new' | 'some' | 'experienced' | null;
@@ -83,6 +87,8 @@ export const DEFAULT_SETTINGS: Settings = {
   waterSizes: [250, 200, 500],
   haptics: true,
   showSeconds: true,
+  timerMode: 'elapsed',
+  durationFormat: 'days',
   goalWeightKg: null,
   goal: null,
   experience: null,
@@ -281,6 +287,8 @@ export function normalizeState(raw: unknown): State | null {
   if (!Array.isArray(settings.schedule.days) || settings.schedule.days.length !== 7) {
     settings.schedule.days = [...DEFAULT_SETTINGS.schedule.days];
   }
+  if (settings.timerMode !== 'elapsed' && settings.timerMode !== 'remaining') settings.timerMode = 'elapsed';
+  if (settings.durationFormat !== 'days' && settings.durationFormat !== 'hours') settings.durationFormat = 'days';
   if (!Array.isArray(settings.waterSizes) || settings.waterSizes.length !== 3) {
     settings.waterSizes = [...DEFAULT_SETTINGS.waterSizes];
   }

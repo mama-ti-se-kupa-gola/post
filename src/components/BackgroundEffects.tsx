@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
+import { buildLivePayload, liveAvailable, syncLive } from '@/lib/live';
 import { syncNotifications } from '@/lib/notify';
 import { activeFast, nextFastGoal, State, useStore } from '@/lib/store';
 import { HOUR } from '@/lib/time';
@@ -50,6 +51,22 @@ export function BackgroundEffects() {
     }, 600);
     return () => clearTimeout(t);
   }, [key]);
+
+  // Keep the native live notification and home screen widgets in sync (installed Android app only).
+  const livePayload = liveAvailable ? buildLivePayload(state) : '';
+  useEffect(() => {
+    if (!liveAvailable) return;
+    const t = setTimeout(() => syncLive(stateRef.current), 300);
+    return () => clearTimeout(t);
+  }, [livePayload]);
+
+  useEffect(() => {
+    if (!liveAvailable) return;
+    const sub = AppState.addEventListener('change', (a) => {
+      if (a === 'active') syncLive(stateRef.current);
+    });
+    return () => sub.remove();
+  }, []);
 
   // Auto-start scheduled fasts.
   useEffect(() => {

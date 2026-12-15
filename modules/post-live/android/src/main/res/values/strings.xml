@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="post_widget_small_label">Post · Small</string>
+  <string name="post_widget_wide_label">Post · Wide</string>
+  <string name="post_widget_large_label">Post · Large</string>
+  <string name="post_widget_small_desc">Your fast at a glance</string>
+  <string name="post_widget_wide_desc">Timer, stage and progress in one row</string>
+  <string name="post_widget_large_desc">Progress ring, stage, start and goal times</string>
+</resources>

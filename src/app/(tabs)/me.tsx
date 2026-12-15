@@ -22,6 +22,7 @@ export default function ProgressScreen() {
   const { width } = useWindowDimensions();
   const statW = (width - 40 - 8) / 2;
 
+  const hrs = s.durationFormat === 'hours';
   const done = state.fasts.filter((f) => f.end !== null);
   const act = activeFast(state);
   const durations = done.map((f) => f.end! - f.start);
@@ -83,11 +84,11 @@ export default function ProgressScreen() {
       <FadeIn>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
           <Stat w={statW} label="Fasts" value={`${done.length}`} />
-          <Stat w={statW} label="Longest fast" value={longest ? formatShortDuration(longest) : '–'} />
-          <Stat w={statW} label="Total fasting time" value={total ? formatShortDuration(total) : '–'} />
+          <Stat w={statW} label="Longest fast" value={longest ? formatShortDuration(longest, hrs) : '–'} />
+          <Stat w={statW} label="Total fasting time" value={total ? formatShortDuration(total, hrs) : '–'} />
           <Stat w={statW} label="Days with fast" value={`${daySet.size}`} />
           <Stat w={statW} label="Current streak" value={`${streak} ${streak === 1 ? 'day' : 'days'}`} emoji={streak >= 3 ? '🔥' : undefined} />
-          <Stat w={statW} label="Average fast" value={avg ? formatShortDuration(avg) : '–'} />
+          <Stat w={statW} label="Average fast" value={avg ? formatShortDuration(avg, hrs) : '–'} />
         </View>
       </FadeIn>
 

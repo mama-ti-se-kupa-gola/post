@@ -68,9 +68,15 @@ export function formatDate(ts: number, withYear = false): string {
   return `${d.getDate()} ${MONTHS[d.getMonth()]}${withYear ? ` ${d.getFullYear()}` : ''}`;
 }
 
-/** "12h 23m" style. */
-export function formatDuration(ms: number, opts: { seconds?: boolean } = {}): string {
+/** "12h 23m" style. With `hours`, long durations stay in hours ("100h 12m") instead of days ("4d 4h"). */
+export function formatDuration(ms: number, opts: { seconds?: boolean; hours?: boolean } = {}): string {
   const total = Math.max(0, Math.floor(ms / 1000));
+  if (opts.hours) {
+    const th = Math.floor(total / 3600);
+    const tm = Math.floor((total % 3600) / 60);
+    if (th > 0) return `${th}h ${tm}m`;
+    return opts.seconds ? `${tm}m ${total % 60}s` : `${tm}m`;
+  }
   const d = Math.floor(total / 86400);
   const h = Math.floor((total % 86400) / 3600);
   const m = Math.floor((total % 3600) / 60);
@@ -81,9 +87,15 @@ export function formatDuration(ms: number, opts: { seconds?: boolean } = {}): st
   return `${m}m`;
 }
 
-/** Compact "1d 11h" / "16h" / "45m". */
-export function formatShortDuration(ms: number): string {
+/** Compact "1d 11h" / "16h" / "45m". With `hours`, "35h" instead of "1d 11h". */
+export function formatShortDuration(ms: number, hours = false): string {
   const totalMin = Math.max(0, Math.floor(ms / MIN));
+  if (hours) {
+    const th = Math.floor(totalMin / 60);
+    const tm = totalMin % 60;
+    if (th > 0) return tm > 0 ? `${th}h ${tm}m` : `${th}h`;
+    return `${tm}m`;
+  }
   const d = Math.floor(totalMin / 1440);
   const h = Math.floor((totalMin % 1440) / 60);
   const m = totalMin % 60;

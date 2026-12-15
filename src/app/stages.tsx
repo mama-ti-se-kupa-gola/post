@@ -73,7 +73,7 @@ export default function StagesScreen() {
                     <T sub size={13} weight="semibold">
                       {st.endH ? `${st.startH}–${st.endH} hours` : `${st.startH}+ hours`}
                       {isCurrent ? '  ·  You are here' : ''}
-                      {fast && !reached ? `  ·  in ${formatShortDuration((st.startH - elapsedH) * HOUR)}` : ''}
+                      {fast && !reached ? `  ·  in ${formatShortDuration((st.startH - elapsedH) * HOUR, state.settings.durationFormat === 'hours')}` : ''}
                     </T>
                   </View>
                   <View style={{ transform: [{ rotate: isOpen ? '180deg' : '0deg' }] }}>

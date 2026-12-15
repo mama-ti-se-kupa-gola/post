@@ -32,7 +32,8 @@ export default function FastScreen() {
   const toast = useToast();
 
   const fast = activeFast(state);
-  const [mode, setMode] = useState<'elapsed' | 'remaining'>('elapsed');
+  const mode = s.timerMode;
+  const hrs = s.durationFormat === 'hours';
   const [editStart, setEditStart] = useState(false);
   const [pendingStart, setPendingStart] = useState<number | null>(null);
   const [endSheet, setEndSheet] = useState(false);
@@ -156,10 +157,17 @@ export default function FastScreen() {
             <Pressable
               onPress={() => {
                 if (fast && goalH !== null) {
-                  setMode((m) => (m === 'elapsed' ? 'remaining' : 'elapsed'));
+                  dispatch({ type: 'settings', patch: { timerMode: mode === 'elapsed' ? 'remaining' : 'elapsed' } });
                   haptic(s, 'select');
                 }
               }}
+              onLongPress={() => {
+                const next = hrs ? 'days' : 'hours';
+                dispatch({ type: 'settings', patch: { durationFormat: next } });
+                haptic(s, 'medium');
+                toast.show(next === 'hours' ? 'Showing hours (e.g. 100h 12m)' : 'Showing days (e.g. 4d 4h)');
+              }}
+              delayLongPress={450}
               style={{ alignItems: 'center' }}>
               {fast ? (
                 <>
@@ -172,6 +180,7 @@ export default function FastScreen() {
                   <T weight="heavy" size={ringSize * 0.13} style={{ marginTop: 2, fontVariant: ['tabular-nums'] }}>
                     {formatDuration(
                       mode === 'remaining' && goalH !== null && !reached ? goalH * HOUR - elapsed : elapsed,
+                      { hours: hrs },
                     )}
                   </T>
                   {s.showSeconds ? (
@@ -182,7 +191,7 @@ export default function FastScreen() {
                   {goalH !== null ? (
                     <T faint weight="semibold" size={13} style={{ marginTop: 10 }}>
                       {reached
-                        ? `+${formatShortDuration(elapsed - goalH * HOUR)} past goal`
+                        ? `+${formatShortDuration(elapsed - goalH * HOUR, hrs)} past goal`
                         : `${Math.floor((elapsedH / goalH) * 100)}% · tap to switch`}
                     </T>
                   ) : (
@@ -200,7 +209,7 @@ export default function FastScreen() {
                     {lastDone ? 'Eating window' : 'Ready when you are'}
                   </T>
                   <T weight="heavy" size={ringSize * (lastDone ? 0.115 : 0.09)} style={{ marginTop: 2 }} center>
-                    {lastDone ? formatDuration(now - (lastDone.end ?? now)) : 'Start a fast'}
+                    {lastDone ? formatDuration(now - (lastDone.end ?? now), { hours: hrs }) : 'Start a fast'}
                   </T>
                   <T faint weight="semibold" size={13} style={{ marginTop: 10 }} center>
                     {lastDone ? 'since your last fast' : upcoming.goalHours ? `${upcoming.goalHours} hour goal` : 'Flexi · no time cap'}
@@ -281,7 +290,7 @@ export default function FastScreen() {
                     {stage.name}
                   </T>
                   <T sub size={13} style={{ marginTop: 2 }}>
-                    {next ? `${next.emoji} ${next.name} in ${formatShortDuration(next.startH * HOUR - elapsed)}` : stage.summary}
+                    {next ? `${next.emoji} ${next.name} in ${formatShortDuration(next.startH * HOUR - elapsed, hrs)}` : stage.summary}
                   </T>
                 </View>
                 <Icon name="chevronRight" size={16} color={c.faint} />
@@ -310,7 +319,7 @@ export default function FastScreen() {
                     LAST FAST
                   </T>
                   <T weight="bold" size={17} style={{ marginTop: 1 }}>
-                    {formatDuration(lastDone.end! - lastDone.start)}
+                    {formatDuration(lastDone.end! - lastDone.start, { hours: hrs })}
                   </T>
                   <T sub size={13} style={{ marginTop: 2 }}>
                     {relativeDay(lastDone.end!, now)} · {lastDone.planName}
@@ -455,7 +464,6 @@ export default function FastScreen() {
             const hit = goalH !== null && (end - fast.start) / HOUR >= goalH;
             dispatch({ type: 'stopFast', end, mood });
             setEndSheet(false);
-            setMode('elapsed');
             if (hit) {
               setConfettiKey((k) => k + 1);
               haptic(s, 'success');
@@ -508,6 +516,7 @@ function EndFastSheet({
 
   const dur = end - start;
   const hit = goalHours !== null && dur / HOUR >= goalHours;
+  const hrs = state.settings.durationFormat === 'hours';
 
   return (
     <>
@@ -517,14 +526,14 @@ function EndFastSheet({
             You fasted for
           </T>
           <T weight="heavy" size={40} style={{ marginTop: 2 }}>
-            {formatDuration(dur)}
+            {formatDuration(dur, { hours: hrs })}
           </T>
           <T sub size={14} style={{ marginTop: 4 }} center>
             {goalHours === null
               ? 'Flexi fast'
               : hit
                 ? `Goal of ${goalHours}h reached`
-                : `${formatShortDuration(goalHours * HOUR - dur)} short of your ${goalHours}h goal. That still counts!`}
+                : `${formatShortDuration(goalHours * HOUR - dur, hrs)} short of your ${goalHours}h goal. That still counts!`}
           </T>
         </View>
 

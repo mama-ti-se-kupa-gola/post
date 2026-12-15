@@ -2,6 +2,7 @@
 // turns on a reminder, so the app never touches notifications otherwise.
 import { Platform } from 'react-native';
 
+import { PostLive } from '../../modules/post-live';
 import { STAGES } from './data';
 import { activeFast, State } from './store';
 import { formatClock, HOUR } from './time';
@@ -51,9 +52,14 @@ async function ensureChannels(N: NotificationsModule) {
   channelsReady = true;
 }
 
+/** In the installed Android app the live notification is handled natively (see modules/post-live). */
+function ongoingViaExpo(state: State): boolean {
+  return state.settings.ongoing && !PostLive;
+}
+
 export function anyNotificationsOn(state: State): boolean {
   const s = state.settings;
-  return s.notifyEnd || s.notifyStages || s.notifyWater || s.ongoing || s.schedule.enabled;
+  return s.notifyEnd || s.notifyStages || s.notifyWater || ongoingViaExpo(state) || s.schedule.enabled;
 }
 
 /** Ask for permission. Returns true when notifications may be shown. */
@@ -155,10 +161,11 @@ export async function syncNotifications(state: State): Promise<void> {
     }
 
     // Ongoing ("sticky") status notification.
-    const ongoingKey = fast && s.ongoing ? `${fast.id}:${fast.start}:${fast.goalHours}:${s.clock24}` : '';
+    const showOngoing = !!fast && ongoingViaExpo(state);
+    const ongoingKey = fast && showOngoing ? `${fast.id}:${fast.start}:${fast.goalHours}:${s.clock24}` : '';
     if (ongoingKey !== lastOngoingKey) {
       await N.dismissNotificationAsync('post-ongoing').catch(() => {});
-      if (fast && s.ongoing) {
+      if (fast && showOngoing) {
         const goalText =
           fast.goalHours !== null ? ` · Goal ${formatClock(fast.start + fast.goalHours * HOUR, s.clock24)}` : '';
         await N.scheduleNotificationAsync({

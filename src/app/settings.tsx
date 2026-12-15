@@ -1,8 +1,10 @@
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useState } from 'react';
-import { Platform, Share, TextInput, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { AppState, Platform, Share, TextInput, View } from 'react-native';
+
+import { PostLive, WidgetKind } from '../../modules/post-live';
 
 import { DateTimeSheet } from '@/components/DateTimeSheet';
 import { Icon } from '@/components/Icon';
@@ -21,6 +23,20 @@ export default function SettingsScreen() {
   const [timeSheet, setTimeSheet] = useState(false);
   const [confirmReset, setConfirmReset] = useState(0);
   const [confirmImport, setConfirmImport] = useState(false);
+  const [batteryOk, setBatteryOk] = useState(() => PostLive?.isIgnoringBatteryOptimizations() ?? true);
+  useEffect(() => {
+    if (!PostLive) return;
+    const sub = AppState.addEventListener('change', (a) => {
+      if (a === 'active' && PostLive) setBatteryOk(PostLive.isIgnoringBatteryOptimizations());
+    });
+    return () => sub.remove();
+  }, []);
+
+  const addWidget = (kind: WidgetKind) => {
+    const ok = PostLive?.requestPinWidget(kind) ?? false;
+    if (!ok) toast.show('Long-press your home screen → Widgets → Post');
+  };
+
   const [cups, setCups] = useState(s.waterSizes.map((ml) => String(s.waterUnit === 'oz' ? Math.round(ml / ML_PER_OZ) : ml)));
 
   const set = (patch: Partial<Settings>) => dispatch({ type: 'settings', patch });
@@ -134,6 +150,33 @@ export default function SettingsScreen() {
               );
             })}
           </View>
+        </Card>
+        <Card style={{ marginTop: 10 }}>
+          <T sub weight="semibold" size={13} style={{ marginBottom: 8 }}>
+            Timer shows
+          </T>
+          <Segmented
+            value={s.timerMode}
+            onChange={(v) => set({ timerMode: v })}
+            options={[
+              { value: 'elapsed', label: 'Time fasted' },
+              { value: 'remaining', label: 'Time left' },
+            ]}
+          />
+          <T sub weight="semibold" size={13} style={{ marginTop: 16, marginBottom: 8 }}>
+            Long times
+          </T>
+          <Segmented
+            value={s.durationFormat}
+            onChange={(v) => set({ durationFormat: v })}
+            options={[
+              { value: 'days', label: 'Days · 4d 4h' },
+              { value: 'hours', label: 'Hours · 100h 12m' },
+            ]}
+          />
+          <T faint size={12} style={{ marginTop: 10 }}>
+            Also changes the live notification and widgets. Tip: tap the timer to switch what it shows, and hold it to switch days and hours.
+          </T>
         </Card>
         <Card style={{ padding: 0, marginTop: 10, overflow: 'hidden' }}>
           <Row title="Show seconds" icon="timer" right={<Toggle value={s.showSeconds} onChange={(v) => set({ showSeconds: v })} />} />
@@ -249,8 +292,12 @@ export default function SettingsScreen() {
             </View>
           ) : null}
           <Row
-            title="Fasting status notification"
-            subtitle="Keeps a quiet notification while you fast"
+            title="Live fasting notification"
+            subtitle={
+              PostLive
+                ? 'A live timer that stays in your notifications while you fast'
+                : 'Live in the installed app. In Expo Go it shows a simple notification.'
+            }
             right={<Toggle value={s.ongoing} onChange={(v) => setNotify({ ongoing: v }, v)} />}
             last
           />
@@ -258,6 +305,40 @@ export default function SettingsScreen() {
         <T faint size={12} style={{ marginTop: 8 }}>
           All notifications are silent.
         </T>
+        {PostLive ? (
+          <Card style={{ padding: 0, marginTop: 10, overflow: 'hidden' }}>
+            <Row
+              icon="sparkle"
+              tint={batteryOk ? c.success : c.warning}
+              title={batteryOk ? 'Battery: unrestricted ✓' : 'Allow updates in battery saver'}
+              subtitle={
+                batteryOk
+                  ? 'The live notification and widgets can always refresh'
+                  : 'Lets the notification and widgets refresh on time. Post never wakes your phone, so this does not drain battery.'
+              }
+              onPress={() => {
+                if (!PostLive?.openBatterySettings()) toast.show('Open Settings → Apps → Post → Battery');
+              }}
+              last
+            />
+          </Card>
+        ) : null}
+
+        {/* Widgets */}
+        <SectionTitle title="Widgets" icon="layers" />
+        {PostLive ? (
+          <Card style={{ padding: 0, overflow: 'hidden' }}>
+            <Row icon="plus" title="Add small widget" subtitle="2 × 2 · ring and timer" onPress={() => addWidget('small')} />
+            <Row icon="plus" title="Add wide widget" subtitle="4 × 1 · timer, stage and progress" onPress={() => addWidget('wide')} />
+            <Row icon="plus" title="Add large widget" subtitle="4 × 2 · ring, stage, start and goal" onPress={() => addWidget('large')} last />
+          </Card>
+        ) : (
+          <Card>
+            <T sub size={13.5}>
+              Home screen widgets are available in the installed Android app (APK), not in Expo Go.
+            </T>
+          </Card>
+        )}
 
         {/* Schedule */}
         <SectionTitle title="Scheduled fasts" icon="calendar" />
@@ -351,7 +432,7 @@ export default function SettingsScreen() {
             POST
           </T>
           <T faint size={12} style={{ marginTop: 4 }} center>
-            Version 1.0.0 · Free forever{'\n'}Post is a tracking tool and does not replace medical advice.
+            Version 1.1.0 · Free forever{'\n'}Post is a tracking tool and does not replace medical advice.
           </T>
         </View>
       </Screen>
