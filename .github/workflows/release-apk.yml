@@ -3,12 +3,14 @@ name: Release APK from Expo
 on:
   workflow_dispatch:
     inputs:
-      build_id:
-        description: "EAS build ID (the last part of the build URL)"
+      apk_url:
+        description: "APK download link (Expo build page → ⋮ → Download build → copy link)"
         required: true
+        default: "https://expo.dev/artifacts/eas/TYw0osj1OUKSYR_QQo8ovYi3OTteGHxIbAF4iAmjFKQ.apk"
       version:
-        description: "Version tag, e.g. v1.0.0"
+        description: "Version tag, e.g. v1.1.0"
         required: true
+        default: "v1.1.0"
 
 permissions:
   contents: write
@@ -17,37 +19,38 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install project packages
-        run: npm install --no-audit --no-fund
-
       - name: Download APK from Expo
         env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          BUILD_ID: ${{ inputs.build_id }}
+          APK_URL: ${{ inputs.apk_url }}
+          VERSION: ${{ inputs.version }}
         run: |
-          npx --yes eas-cli@latest build:view "$BUILD_ID" --json > build.json
-          URL=$(jq -r '.artifacts.buildUrl // empty' build.json)
-          if [ -z "$URL" ]; then
-            echo "No APK found. Build status: $(jq -r '.status' build.json)"
-            exit 1
-          fi
-          curl -fL -o Post.apk "$URL"
-          ls -lh Post.apk
+          curl -fL --retry 3 -o "post_$VERSION.apk" "$APK_URL"
+          ls -lh "post_$VERSION.apk"
+          if [ "$(head -c 2 "post_$VERSION.apk")" != "PK" ]; then echo "That link did not download an APK"; exit 1; fi
 
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
+          NOTES: |
+            ## What's new in 1.1
+
+            - **Live notification:** shows how long you've been fasting or how long is left, and stays put while you fast. If you swipe it away, it comes back.
+            - **Hours format:** show long fasts as 100h 12m instead of 4d 4h. Change it in Settings, or hold the timer.
+            - **Home screen widgets** in three sizes: 2×2, 4×1 and 4×2.
+            - **Battery friendly:** the notification and widgets never wake your phone.
+
+            ## Install
+
+            Download the `.apk` below and open it on your Android phone. It installs over the previous version and keeps your data.
+
+            - Your phone may ask you to allow installs from your browser or file manager. That's normal for apps from outside the Play Store.
+            - On Samsung phones, you may need to temporarily turn off **Auto Blocker** (Settings → Security and privacy → Auto Blocker).
+            - After updating, turn on **Settings → Reminders → Live fasting notification** and tap **Allow updates in battery saver**.
+            - Requires Android 7.0 or newer.
         run: |
-          mv Post.apk "Post-$VERSION.apk"
-          gh release create "$VERSION" "Post-$VERSION.apk" \
+          gh release create "$VERSION" "post_$VERSION.apk" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Post $VERSION" \
-            --notes "Download Post-$VERSION.apk and open it on your Android phone to install."
+            --target main \
+            --title "Post ${VERSION#v}" \
+            --notes "$NOTES"
