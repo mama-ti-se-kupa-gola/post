@@ -5,9 +5,17 @@ Every feature unlocked. No ads, no account, no subscriptions, and no sounds. You
 
 [**⬇️ Download the latest version**](https://github.com/mama-ti-se-kupa-gola/post/releases/latest)
 
-<p align = "center">
-  <img width="1590" height="844" alt="screen1" src="https://github.com/user-attachments/assets/a829d2df-d971-4b55-8681-f29ef8451e83" />
-  <img width="1590" height="844" alt="screen2" src="https://github.com/user-attachments/assets/696592a1-53a1-4cd3-8550-6c18a2979d6c" />
+<p align="center">
+  <img src="screenshots/01-fast.png" width="200" alt="Fasting timer" />
+  <img src="screenshots/03-stages.png" width="200" alt="Fasting stages" />
+  <img src="screenshots/04-plans.png" width="200" alt="Plans and programs" />
+  <img src="screenshots/05-journal.png" width="200" alt="Journal" />
+</p>
+<p align="center">
+  <img src="screenshots/06-progress.png" width="200" alt="Progress" />
+  <img src="screenshots/09-onboarding.png" width="200" alt="Your plan is ready" />
+  <img src="screenshots/10-light-theme.png" width="200" alt="Light theme" />
+  <img src="screenshots/11-settings.png" width="200" alt="Settings" />
 </p>
 
 ---
@@ -16,7 +24,7 @@ Every feature unlocked. No ads, no account, no subscriptions, and no sounds. You
 
 ### Fasting
 - **Live timer** with a gradient progress ring and stage markers
-- Tap the timer to switch between **elapsed** and **remaining** time
+- Tap the timer to switch between **elapsed** and **remaining** time, and hold it to switch between days (**4d 4h**) and hours (**100h 12m**)
 - Edit start and end times at any point, even after a fast is finished
 - A confetti celebration when you reach your goal
 
@@ -36,7 +44,9 @@ Eight stages from *Digesting* to *Immune Reset*, each with what may be happening
 - **Body measurements, ketones and glucose, electrolytes, and mood**
 
 ### Everything else
-- **Silent reminders:** goal reached, new stage, drink water, and a status notification while you fast
+- **Live notification** that shows your fast as it counts, stays put while you fast, and comes back if you swipe it away
+- **Home screen widgets** in three sizes: 2×2, 4×1 and 4×2
+- **Silent reminders:** goal reached, new stage and drink water
 - **Scheduled fasts** that can start automatically on chosen days
 - **Themes:** True Black, Dark or Light, with 6 accent colors
 - **Backup and restore** through the clipboard
@@ -45,7 +55,7 @@ Eight stages from *Digesting* to *Immune Reset*, each with what may be happening
 
 ## Install
 
-1. Download `post_v1.0.0.apk` from [Releases](https://github.com/mama-ti-se-kupa-gola/post/releases/latest).
+1. Download the latest `.apk` from [Releases](https://github.com/mama-ti-se-kupa-gola/post/releases/latest).
 2. Open it on your phone. If asked, allow installs from your browser or file manager.
 3. **Samsung phones:** you may need to temporarily turn off **Auto Blocker** (Settings → Security and privacy → Auto Blocker).
 
